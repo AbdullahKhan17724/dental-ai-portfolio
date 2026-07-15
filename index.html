@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dental AI Agency | Premium AI for Dental Practices</title>
+  <!-- Tailwind + base -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Framer Motion via ESM (simple) – we'll use CDN for animation library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* custom styles + dark mode + animations */
+    body {
+      transition: background-color 0.3s, color 0.3s;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .dark .bg-white { background-color: #1e293b; }
+    .dark .bg-gray-50 { background-color: #0f172a; }
+    .dark .bg-gray-100 { background-color: #1e293b; }
+    .dark .text-gray-700 { color: #cbd5e1; }
+    .dark .text-gray-600 { color: #94a3b8; }
+    .dark .border-gray-200 { border-color: #334155; }
+    .dark .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6); }
+    .dark .hover\:shadow-2xl:hover { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8); }
+    .dark .bg-indigo-50 { background-color: #1e293b; }
+    .dark .text-indigo-600 { color: #818cf8; }
+    .dark .bg-indigo-600 { background-color: #4f46e5; }
+    .dark .hover\:bg-indigo-700:hover { background-color: #4338ca; }
+
+    /* animations */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.6s ease forwards;
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* chatbot floating */
+    .chat-bubble {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 999;
+      background: #4f46e5;
+      color: white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .chat-bubble:hover { transform: scale(1.05); }
+    .chat-window {
+      position: fixed;
+      bottom: 6rem;
+      right: 2rem;
+      width: 340px;
+      max-width: 90vw;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    .dark .chat-window { background: #1e293b; border-color: #334155; }
+    .chat-header {
+      background: #4f46e5;
+      color: white;
+      padding: 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-body {
+      padding: 1rem;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #e2e8f0;
+    }
+    .dark .chat-input { border-color: #334155; }
+    .chat-input input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      outline: none;
+      background: transparent;
+    }
+    .chat-input button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.2rem;
+      cursor: pointer;
+    }
+    .message {
+      margin-bottom: 0.75rem;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      max-width: 80%;
+    }
+    .message.user {
+      background: #4f46e5;
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+    .message.bot {
+      background: #f1f5f9;
+      color: #0f172a;
+      margin-right: auto;
+      border-bottom-left-radius: 4px;
+    }
+    .dark .message.bot { background: #334155; color: #e2e8f0; }
+    .hidden-chat { display: none; }
+  </style>
+</head>
+<body class="bg-white text-gray-800 antialiased transition-colors">
+
+  <!-- navigation -->
+  <nav class="bg-white/80 dark:bg-gray-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-tooth text-indigo-600 text-2xl"></i>
+          <span class="font-bold text-xl tracking-tight">Dental AI</span>
+        </div>
+        <div class="hidden md:flex space-x-8 text-sm font-medium">
+          <a href="#home" class="hover:text-indigo-600 transition">Home</a>
+          <a href="#services" class="hover:text-indigo-600 transition">Services</a>
+          <a href="#case-study" class="hover:text-indigo-600 transition">Case Study</a>
+          <a href="#pricing" class="hover:text-indigo-600 transition">Pricing</a>
+          <a href="#faq" class="hover:text-indigo-600 transition">FAQ</a>
+          <a href="#contact" class="hover:text-indigo-600 transition">Contact</a>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button id="darkToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+            <i class="fas fa-moon dark:hidden text-gray-600"></i>
+            <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+          </button>
+          <a href="#contact" class="bg-indigo-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-700 transition shadow-md">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO / LANDING -->
+  <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="space-y-6 fade-in">
+        <span class="inline-block bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3 py-1 rounded-full">AI-POWERED DENTAL AGENCY</span>
+        <h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Your Dental Practice <br/><span class="text-indigo-600">AI Receptionist</span></h1>
+        <p class="text-gray-600 dark:text-gray-300 text-lg max-w-lg">24/7 intelligent patient engagement, automated scheduling, and case management – built for modern dental clinics.</p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#demo" class="bg-indigo-600 text-white px-6 py-3 rounded-full font-medium shadow-lg hover:bg-indigo-700 transition flex items-center gap-2"><i class="fas fa-play-circle"></i> Live AI Demo</a>
+          <a href="#contact" class="border border-gray-300 dark:border-gray-600 px-6 py-3 rounded-full font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition">Contact Sales</a>
+        </div>
+        <div class="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400 pt-4">
+          <span><i class="fas fa-check-circle text-indigo-500"></i> No setup fee</span>
+          <span><i class="fas fa-check-circle text-indigo-500"></i> 14-day trial</span>
+        </div>
+      </div>
+      <div class="relative fade-in delay-2">
+        <div class="bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-3xl p-6 shadow-2xl">
+          <img src="https://placehold.co/600x400/4f46e5/FFFFFF?text=AI+Receptionist+Dashboard" alt="AI Dashboard" class="rounded-xl shadow-lg w-full" />
+          <div class="absolute -bottom-4 -right-4 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+            <i class="fas fa-robot text-indigo-600 text-3xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE AI RECEPTIONIST DEMO -->
+  <section id="demo" class="bg-gray-50 dark:bg-gray-900/50 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl font-bold mb-4 fade-in">🤖 Live AI Receptionist</h2>
+      <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto fade-in delay-1">Interact with our intelligent assistant. It handles appointments, FAQs, and patient intake.</p>
+      <div class="mt-10 max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-100 dark:border-gray-700 fade-in delay-2">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-indigo-600 text-xl"><i class="fas fa-comment-dots"></i></div>
+          <div class="flex-1 text-left">
+            <p class="text-sm text-gray-500 dark:text-gray-400">AI Receptionist <span class="inline-block w-2 h-2 bg-green-400 rounded-full ml-2"></span> online</p>
+            <div id="demoChat" class="mt-3 space-y-3 max-h-48 overflow-y-auto bg-gray-50 dark:bg-gray-900/50 p-3 rounded-xl">
+              <div class="message bot">Hello! I'm your dental AI receptionist. How can I help you today? 😊</div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <input id="demoInput" type="text" placeholder="Ask about appointments..." class="flex-1 border border-gray-300 dark:border-gray-600 rounded-full px-4 py-2 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="demoSend" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-indigo-700 transition">Send</button>
+            </div>
+            <div class="flex gap-2 mt-2 flex-wrap">
+              <button class="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition" data-msg="Schedule a cleaning">Schedule cleaning</button>
+              <button class="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition" data-msg="What are your hours?">Hours?</button>
+              <button class="text-xs bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition" data-msg="Tell me about your AI">About AI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 fade-in">
+      <h2 class="text-3xl font-bold">💼 Services</h2>
+      <p class="text-gray-600 dark:text-gray-300 mt-2">AI solutions tailored for dental practices</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-2xl transition fade-in delay-1">
+        <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 rounded-xl flex items-center justify-center text-indigo-600 text-2xl"><i class="fas fa-phone-alt"></i></div>
+        <h3 class="text-xl font-bold mt-4">AI Call Handling</h3>
+        <p class="text-gray-600 dark:text-gray-300 text-sm mt-2">Automated inbound/outbound calls, appointment booking, and patient follow-ups.</p>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-2xl transition fade-in delay-2">
+        <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 rounded-xl flex items-center justify-center text-indigo-600 text-2xl"><i class="fas fa-calendar-check"></i></div>
+        <h3 class="text-xl font-bold mt-4">Smart Scheduling</h3>
+        <p class="text-gray-600 dark:text-gray-300 text-sm mt-2">Integrates with your PMS, reduces no-shows, and optimizes chair time.</p>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-2xl transition fade-in delay-3">
+        <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 rounded-xl flex items-center justify-center text-indigo-600 text-2xl"><i class="fas fa-chart-line"></i></div>
+        <h3 class="text-xl font-bold mt-4">Analytics & Insights</h3>
+        <p class="text-gray-600 dark:text-gray-300 text-sm mt-2">Track patient engagement, conversion rates, and AI performance dashboards.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE STUDY: Sky Dental -->
+  <section id="case-study" class="bg-indigo-50 dark:bg-gray-800/40 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+      <div class="fade-in">
+        <span class="text-indigo-600 font-semibold text-sm">CASE STUDY</span>
+        <h2 class="text-3xl font-bold mt-2">📄 Sky Dental</h2>
+        <p class="text-gray-600 dark:text-gray-300 mt-4">Sky Dental, a 5-location practice, increased new patient bookings by 43% within 30 days of deploying our AI receptionist. Reduced no-show rate by 28%.</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li><i class="fas fa-check text-indigo-500 w-5"></i> 24/7 patient intake automation</li>
+          <li><i class="fas fa-check text-indigo-500 w-5"></i> Seamless integration with Dentrix</li>
+          <li><i class="fas fa-check text-indigo-500 w-5"></i> 90% patient satisfaction score</li>
+        </ul>
+        <a href="#" class="inline-block mt-6 text-indigo-600 font-medium hover:underline">Read full case study →</a>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 fade-in delay-2">
+        <div class="flex items-center gap-4"><i class="fas fa-chart-simple text-indigo-600 text-4xl"></i><div><span class="font-bold text-2xl">+43%</span><p class="text-sm text-gray-500">new patient bookings</p></div></div>
+        <div class="mt-4 h-2 bg-gray-200 dark:bg-gray-700 rounded-full"><div class="w-3/4 h-2 bg-indigo-600 rounded-full"></div></div>
+        <p class="text-xs text-gray-400 mt-2">AI adoption rate: 74% of calls handled</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 fade-in">
+      <h2 class="text-3xl font-bold">💰 Pricing</h2>
+      <p class="text-gray-600 dark:text-gray-300">Simple, transparent plans for every practice size.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-2xl transition fade-in delay-1">
+        <h3 class="text-xl font-bold">Starter</h3>
+        <p class="text-3xl font-extrabold mt-2">$199<span class="text-sm font-normal text-gray-500">/mo</span></p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li><i class="fas fa-check text-indigo-500"></i> 500 calls/mo</li>
+          <li><i class="fas fa-check text-indigo-500"></i> Basic scheduling</li>
+          <li><i class="fas fa-check text-indigo-500"></i> Email support</li>
+        </ul>
+        <a href="#" class="block mt-6 text-center bg-indigo-600 text-white py-2 rounded-full hover:bg-indigo-700 transition">Choose</a>
+      </div>
+      <div class="bg-indigo-600 text-white p-6 rounded-2xl shadow-xl border border-indigo-500 hover:shadow-2xl transition scale-105 fade-in delay-2">
+        <h3 class="text-xl font-bold">Professional</h3>
+        <p class="text-3xl font-extrabold mt-2">$399<span class="text-sm font-normal text-indigo-200">/mo</span></p>
+        <ul class="mt-4 space-y-2 text-sm text-indigo-100">
+          <li><i class="fas fa-check text-white"></i> 2000 calls/mo</li>
+          <li><i class="fas fa-check text-white"></i> Advanced AI + analytics</li>
+          <li><i class="fas fa-check text-white"></i> Priority support</li>
+        </ul>
+        <a href="#" class="block mt-6 text-center bg-white text-indigo-600 py-2 rounded-full font-medium hover:bg-gray-100 transition">Start trial</a>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-2xl transition fade-in delay-3">
+        <h3 class="text-xl font-bold">Enterprise</h3>
+        <p class="text-3xl font-extrabold mt-2">Custom</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li><i class="fas fa-check text-indigo-500"></i> Unlimited calls</li>
+          <li><i class="fas fa-check text-indigo-500"></i> Dedicated account manager</li>
+          <li><i class="fas fa-check text-indigo-500"></i> Custom integrations</li>
+        </ul>
+        <a href="#" class="block mt-6 text-center bg-indigo-600 text-white py-2 rounded-full hover:bg-indigo-700 transition">Contact</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="bg-gray-50 dark:bg-gray-900/50 py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl font-bold text-center mb-10 fade-in">❓ FAQ</h2>
+      <div class="space-y-4 fade-in delay-1">
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><span class="font-semibold">How does the AI receptionist work?</span><p class="text-sm text-gray-600 dark:text-gray-300 mt-1">It integrates with your practice management system and handles inbound calls, appointment scheduling, and patient queries using natural language.</p></div>
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><span class="font-semibold">Can I customize the AI voice?</span><p class="text-sm text-gray-600 dark:text-gray-300 mt-1">Yes, you can choose from multiple voices and tailor the conversation flow to match your brand.</p></div>
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"><span class="font-semibold">Is my patient data secure?</span><p class="text-sm text-gray-600 dark:text-gray-300 mt-1">Absolutely. We are HIPAA compliant and use enterprise-grade encryption.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="fade-in">
+        <h2 class="text-3xl font-bold">📞 Get in touch</h2>
+        <p class="text-gray-600 dark:text-gray-300 mt-2">Let's talk about how AI can transform your dental practice.</p>
+        <div class="mt-6 space-y-3"><i class="fas fa-envelope text-indigo-600 w-6"></i> hello@dentalai.agency<br><i class="fas fa-phone text-indigo-600 w-6"></i> +1 (800) 555‑0199</div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 fade-in delay-2">
+        <form><input type="text" placeholder="Practice name" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 mb-3 bg-white dark:bg-gray-700"><input type="email" placeholder="Email" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 mb-3 bg-white dark:bg-gray-700"><textarea rows="3" placeholder="Tell us about your needs" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 bg-white dark:bg-gray-700"></textarea><button class="w-full bg-indigo-600 text-white py-3 rounded-xl font-medium hover:bg-indigo-700 transition">Send message</button></form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-gray-300 py-8 text-center text-sm border-t border-gray-800">
+    <p>© 2026 Dental AI Agency. All rights reserved.</p>
+  </footer>
+
+  <!-- AI CHAT BUBBLE + WINDOW (floating) -->
+  <div class="chat-bubble" id="chatBubble"><i class="fas fa-robot text-2xl"></i></div>
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header"><span>AI Receptionist</span><span id="closeChat" style="cursor:pointer;"><i class="fas fa-times"></i></span></div>
+    <div class="chat-body" id="chatBody"><div class="message bot">Hi! I'm your AI assistant. Ask me anything.</div></div>
+    <div class="chat-input"><input id="chatInput" placeholder="Type a message..." /><button id="chatSend"><i class="fas fa-paper-plane"></i></button></div>
+  </div>
+
+  <script>
+    // Dark mode toggle
+    const toggle = document.getElementById('darkToggle');
+    toggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+
+    // Chat bubble toggle
+    const bubble = document.getElementById('chatBubble');
+    const chatWin = document.getElementById('chatWindow');
+    const closeChat = document.getElementById('closeChat');
+    bubble.addEventListener('click', () => { chatWin.style.display = chatWin.style.display === 'flex' ? 'none' : 'flex'; });
+    closeChat.addEventListener('click', () => { chatWin.style.display = 'none'; });
+
+    // Chat send logic (floating)
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    const chatBody = document.getElementById('chatBody');
+    function addFloatingMessage(text, isUser) {
+      const div = document.createElement('div');
+      div.className = `message ${isUser ? 'user' : 'bot'}`;
+      div.textContent = text;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+    function handleFloatingSend() {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      addFloatingMessage(msg, true);
+      chatInput.value = '';
+      setTimeout(() => { addFloatingMessage('Thanks! Our team will get back to you shortly.', false); }, 600);
+    }
+    chatSend.addEventListener('click', handleFloatingSend);
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleFloatingSend(); });
+
+    // Demo chatbot logic
+    const demoInput = document.getElementById('demoInput');
+    const demoSend = document.getElementById('demoSend');
+    const demoChat = document.getElementById('demoChat');
+    function addDemoMessage(text, isUser) {
+      const div = document.createElement('div');
+      div.className = `message ${isUser ? 'user' : 'bot'}`;
+      div.textContent = text;
+      demoChat.appendChild(div);
+      demoChat.scrollTop = demoChat.scrollHeight;
+    }
+    function handleDemoSend() {
+      const msg = demoInput.value.trim();
+      if (!msg) return;
+      addDemoMessage(msg, true);
+      demoInput.value = '';
+      const responses = {
+        'schedule': 'I can help you schedule a cleaning. What day works best?',
+        'hours': 'We are open 8am–6pm Mon–Fri, 9am–2pm Sat.',
+        'ai': 'Our AI uses advanced NLP to handle calls, appointments, and FAQs 24/7.'
+      };
+      let reply = 'Let me connect you with a human specialist.';
+      for (const [key, val] of Object.entries(responses)) {
+        if (msg.toLowerCase().includes(key)) { reply = val; break; }
+      }
+      setTimeout(() => { addDemoMessage(reply, false); }, 400);
+    }
+    demoSend.addEventListener('click', handleDemoSend);
+    demoInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleDemoSend(); });
+    document.querySelectorAll('[data-msg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        demoInput.value = btn.dataset.msg;
+        handleDemoSend();
+      });
+    });
+  </script>
+</body>
+</html>
